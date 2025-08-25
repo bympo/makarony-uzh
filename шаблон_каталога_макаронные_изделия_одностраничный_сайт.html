@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Макаронні вироби — Каталог</title>
+  <meta name="description" content="Каталог макаронних виробів: ціни, описи, фільтри за типом, сортом та брендом. Шаблон для вільного використання." />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b0c10; --card:#111218; --muted:#9aa3b2; --text:#e8ebf1; --accent:#6ee7b7; --line:#1d2130;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0; padding:0; font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif; background:var(--bg); color:var(--text)}
+    a{color:inherit; text-decoration:none}
+    .container{max-width:1200px; margin:0 auto; padding:24px}
+    header{display:flex; align-items:center; gap:16px; justify-content:space-between; margin-bottom:24px}
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg,#34d399,#22d3ee); display:grid; place-items:center; font-weight:800; color:#0b0c10}
+    .title{font-size:22px; font-weight:700}
+    .search{flex:1; max-width:520px; position:relative}
+    .search input{width:100%; padding:12px 40px 12px 14px; border:1px solid var(--line); background:#0f1017; color:var(--text); border-radius:12px}
+    .search .icon{position:absolute; right:12px; top:50%; transform:translateY(-50%); opacity:.7}
+    .grid{display:grid; grid-template-columns:280px 1fr; gap:24px}
+    .filters{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; position:sticky; top:16px; height:fit-content}
+    .filters h3{margin:0 0 12px; font-size:16px}
+    .f-group{border-top:1px solid var(--line); padding-top:12px; margin-top:12px}
+    .chips{display:flex; flex-wrap:wrap; gap:8px}
+    .chip{padding:8px 12px; border:1px solid var(--line); border-radius:999px; cursor:pointer; background:#0f1017}
+    .chip.active{outline:2px solid var(--accent);}
+    .content{min-width:0}
+    .toolbar{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px}
+    select, .btn{padding:10px 12px; border:1px solid var(--line); background:#0f1017; color:var(--text); border-radius:10px}
+    .btn{cursor:pointer}
+    .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+    @media (max-width:980px){ .grid{grid-template-columns:1fr} .cards{grid-template-columns:repeat(2,1fr)} }
+    @media (max-width:640px){ .cards{grid-template-columns:1fr} }
+    .card{background:var(--card); border:1px solid var(--line); border-radius:18px; overflow:hidden; display:flex; flex-direction:column}
+    .thumb{aspect-ratio:4/3; background:#0f1017; display:grid; place-items:center; border-bottom:1px solid var(--line)}
+    .thumb img{max-width:100%; max-height:100%; object-fit:contain}
+    .badge{position:absolute; margin:10px; padding:6px 10px; background:#0f172a; border:1px solid var(--line); border-radius:999px; font-size:12px}
+    .body{padding:14px; display:flex; flex-direction:column; gap:6px}
+    .name{font-weight:600; line-height:1.3}
+    .meta{font-size:12px; color:var(--muted)}
+    .price{display:flex; align-items:baseline; gap:8px}
+    .price .now{font-weight:700; font-size:18px; color:var(--accent)}
+    .price .old{color:#7a8292; text-decoration:line-through; font-size:13px}
+    .actions{display:flex; gap:8px; padding:14px}
+    .actions .btn.primary{background:linear-gradient(135deg,#34d399,#22d3ee); color:#0b0c10; border:none; font-weight:700}
+    footer{margin:40px 0 10px; color:var(--muted); font-size:12px; text-align:center}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">P</div>
+        <div>
+          <div class="title">PrimaLuci Market</div>
+          <div style="font-size:12px; color:var(--muted)">Категорія: Макаронні вироби</div>
+        </div>
+      </div>
+      <div class="search">
+        <input id="search" placeholder="Пошук: назва, бренд, тип…" />
+        <span class="icon">🔎</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <aside class="filters">
+        <h3>Фільтри</h3>
+        <div class="f-group">
+          <div class="label">Тип</div>
+          <div class="chips" id="typeChips"></div>
+        </div>
+        <div class="f-group">
+          <div class="label">Сорт пшениці</div>
+          <div class="chips" id="wheatChips"></div>
+        </div>
+        <div class="f-group">
+          <div class="label">Бренд</div>
+          <div class="chips" id="brandChips"></div>
+        </div>
+        <div class="f-group">
+          <button class="btn" id="resetBtn">Скинути фільтри</button>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div class="toolbar">
+          <div id="count"></div>
+          <div style="display:flex; gap:8px; align-items:center">
+            <label for="sort">Сортування:</label>
+            <select id="sort">
+              <option value="pop">За популярністю</option>
+              <option value="price_asc">Ціна ↑</option>
+              <option value="price_desc">Ціна ↓</option>
+              <option value="name_asc">Назва A–Z</option>
+            </select>
+          </div>
+        </div>
+        <section class="cards" id="cards"></section>
+      </main>
+    </div>
+
+    <footer>
+      © <span id="year"></span> PrimaLuci Market — демо-шаблон. Замініть контент на власний перед публікацією.
+    </footer>
+  </div>
+
+  <script>
+    // ==== ДАНІ (демо) — замініть на свої ====
+    const PRODUCTS = [
+      {id:1, name:"Спагеті №1", brand:"PrimaLuci", type:"спагеті", wheat:"тверді", price:49, oldPrice:59, popular:8, img:"https://images.unsplash.com/photo-1526318472351-c75fcf070305?q=80&w=1200&auto=format&fit=crop"},
+      {id:2, name:"Перачі Rigate", brand:"Granoro", type:"перо", wheat:"тверді", price:42, oldPrice:null, popular:9, img:"https://images.unsplash.com/photo-1467003909585-2f8a72700288?q=80&w=1200&auto=format&fit=crop"},
+      {id:3, name:"Тальятеле Яєчні", brand:"Casa Mia", type:"тальятеле", wheat:"яєчні", price:69, oldPrice:79, popular:7, img:"https://images.unsplash.com/photo-1514511547117-f7a6ab21c37e?q=80&w=1200&auto=format&fit=crop"},
+      {id:4, name:"Фузіллі Класичні", brand:"Barento", type:"фузіллі", wheat:"тверді", price:45, oldPrice:null, popular:6, img:"https://images.unsplash.com/photo-1473091534298-04dcbce3278c?q=80&w=1200&auto=format&fit=crop"},
+      {id:5, name:"Пене Інтегралі", brand:"BioGrano", type:"перо", wheat:"цільнозернові", price:58, oldPrice:65, popular:5, img:"https://images.unsplash.com/photo-1546549039-49ebfef2a9b2?q=80&w=1200&auto=format&fit=crop"},
+      {id:6, name:"Ріжки Домашні", brand:"Locanda", type:"ріжки", wheat:"перший", price:36, oldPrice:null, popular:4, img:"https://images.unsplash.com/photo-1604908554001-102d8435d2f2?q=80&w=1200&auto=format&fit=crop"},
+      {id:7, name:"Лазанья Артезіо", brand:"PrimaLuci", type:"лазання", wheat:"тверді", price:85, oldPrice:99, popular:10, img:"https://images.unsplash.com/photo-1512058564366-18510be2db19?q=80&w=1200&auto=format&fit=crop"},
+      {id:8, name:"Гнізда Ніжні", brand:"Casa Mia", type:"гнізда", wheat:"яєчні", price:63, oldPrice:null, popular:6, img:"https://images.unsplash.com/photo-1625246333195-78df7d033b9a?q=80&w=1200&auto=format&fit=crop"},
+      {id:9, name:"Каннеллоні", brand:"Barento", type:"трубки", wheat:"тверді", price:79, oldPrice:89, popular:3, img:"https://images.unsplash.com/photo-1603134504229-319ba9e138f7?q=80&w=1200&auto=format&fit=crop"}
+    ];
+
+    // ===== УТИЛІТИ =====
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    function unique(arr){ return [...new Set(arr)].sort((a,b)=>a.localeCompare(b,'uk')) }
+
+    // ===== СТАН ФІЛЬТРІВ =====
+    const state = {
+      q:"",
+      type:null,
+      wheat:null,
+      brand:null,
+      sort:"pop"
+    }
+
+    // ===== РЕНДЕР ФІЛЬТРІВ =====
+    function renderChips(container, values, key){
+      const el = $(container);
+      el.innerHTML = "";
+      values.forEach(v=>{
+        const chip = document.createElement('button');
+        chip.className = 'chip' + (state[key]===v? ' active':'');
+        chip.textContent = v[0].toUpperCase()+v.slice(1);
+        chip.onclick = ()=>{ state[key] = state[key]===v? null : v; update(); }
+        el.appendChild(chip);
+      })
+    }
+
+    function buildFilters(){
+      renderChips('#typeChips', unique(PRODUCTS.map(p=>p.type)), 'type');
+      renderChips('#wheatChips', unique(PRODUCTS.map(p=>p.wheat)), 'wheat');
+      renderChips('#brandChips', unique(PRODUCTS.map(p=>p.brand)), 'brand');
+    }
+
+    // ===== ФІЛЬТРАЦІЯ ТА СОРТУВАННЯ =====
+    function applyFilters(){
+      let list = PRODUCTS.filter(p=>{
+        const q = state.q.trim().toLowerCase();
+        const inQ = !q || (p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.type.toLowerCase().includes(q));
+        const t = !state.type || p.type===state.type;
+        const w = !state.wheat || p.wheat===state.wheat;
+        const b = !state.brand || p.brand===state.brand;
+        return inQ && t && w && b;
+      });
+      switch(state.sort){
+        case 'price_asc': list.sort((a,b)=>a.price-b.price); break;
+        case 'price_desc': list.sort((a,b)=>b.price-a.price); break;
+        case 'name_asc': list.sort((a,b)=>a.name.localeCompare(b.name,'uk')); break;
+        default: list.sort((a,b)=>b.popular-a.popular);
+      }
+      return list;
+    }
+
+    // ===== КАРТКИ ТОВАРІВ =====
+    function renderCards(list){
+      const wrap = $('#cards');
+      wrap.innerHTML = '';
+      list.forEach(p=>{
+        const card = document.createElement('article');
+        card.className='card';
+        card.innerHTML = `
+          <div class="thumb">
+            <img src="${p.img}" alt="${p.name}">
+          </div>
+          <div class="body">
+            <div class="name">${p.name}</div>
+            <div class="meta">Бренд: ${p.brand} · Тип: ${p.type} · Пшениця: ${p.wheat}</div>
+            <div class="price">
+              <span class="now">${p.price} ₴</span>
+              ${p.oldPrice ? `<span class="old">${p.oldPrice} ₴</span>` : ''}
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" onclick="alert('Додано до кошика (демо)')">До кошика</button>
+            <button class="btn" onclick="alert('Деталі товару (демо)')">Детальніше</button>
+          </div>
+        `;
+        wrap.appendChild(card);
+      })
+      $('#count').textContent = `Знайдено: ${list.length}`;
+    }
+
+    // ===== ПОДІЇ =====
+    $('#search').addEventListener('input', e=>{ state.q=e.target.value; update(); })
+    $('#sort').addEventListener('change', e=>{ state.sort=e.target.value; update(); })
+    $('#resetBtn').addEventListener('click', ()=>{ state.q=""; $('#search').value=""; state.type=state.wheat=state.brand=null; state.sort='pop'; buildFilters(); update(); })
+
+    function update(){
+      const filtered = applyFilters();
+      renderCards(filtered);
+      // підсвічування активних чіпів
+      $$('.chip').forEach(ch=>ch.classList.remove('active'));
+      ['type','wheat','brand'].forEach(key=>{
+        if(state[key]){
+          $$('#'+key+'Chips .chip').forEach(ch=>{ if(ch.textContent.toLowerCase()===state[key]) ch.classList.add('active') })
+        }
+      })
+    }
+
+    // INIT
+    document.getElementById('year').textContent = new Date().getFullYear();
+    buildFilters();
+    update();
+  </script>
+</body>
+</html>
